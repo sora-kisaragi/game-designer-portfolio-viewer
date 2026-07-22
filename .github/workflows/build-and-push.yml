@@ -1,0 +1,27 @@
+name: Build and push k3s image
+
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: build-and-push
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: [self-hosted, dgx-spark]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compute image tag
+        id: tag
+        run: echo "tag=$(date +%Y%m%d%H%M%S)-$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Build
+        run: |
+          docker build \
+            -t 192.168.1.17:30500/game-designer-portfolio-viewer-app:${{ steps.tag.outputs.tag }} .
+
+      - name: Push
+        run: docker push 192.168.1.17:30500/game-designer-portfolio-viewer-app:${{ steps.tag.outputs.tag }}
